@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp System Client</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .status-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-card h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .status-indicators {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .status-item {
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-item.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-item.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-item.has-code {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+
+        .status-item.connected .status-indicator {
+            background: #28a745;
+        }
+
+        .status-item.disconnected .status-indicator {
+            background: #dc3545;
+        }
+
+        .status-item.has-code .status-indicator {
+            background: #ffc107;
+        }
+
+        .qr-code-container {
+            text-align: center;
+            margin-top: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .qr-code-container img {
+            max-width: 100%;
+            max-height: 300px;
+        }
+
+        .phone-code-container {
+            margin-top: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .phone-code-container code {
+            background: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 1.5em;
+            letter-spacing: 2px;
+            display: block;
+            margin-top: 10px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .message-form {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-form h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .messages-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .messages-panel h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .messages-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .message-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .message-item:last-child {
+            border-bottom: none;
+        }
+
+        .message-sender {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .message-text {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .message-time {
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .token-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .token-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .connection-status {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .connection-status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .connection-status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 WhatsApp System</h1>
+            <p>Connect to your WhatsApp server and manage messages</p>
+        </div>
+
+        <!-- Session Status -->
+        <div class="status-card">
+            <h2>Session Status</h2>
+            <div id="connectionStatus" class="connection-status disconnected">
+                Connecting...
+            </div>
+            <div class="status-indicators">
+                <div class="status-item" id="connectionItem">
+                    <div class="status-indicator"></div>
+                    <span>Connection Status</span>
+                </div>
+                <div class="status-item" id="qrCodeItem">
+                    <div class="status-indicator"></div>
+                    <span>QR Code</span>
+                </div>
+                <div class="status-item" id="phoneCodeItem">
+                    <div class="status-indicator"></div>
+                    <span>Phone Code</span>
+                </div>
+                <div class="status-item" id="verifiedItem">
+                    <div class="status-indicator"></div>
+                    <span>Verified</span>
+                </div>
+            </div>
+            <div id="qrCodeContainer" class="qr-code-container" style="display: none;">
+                <p>Scan this QR code with your WhatsApp:</p>
+                <img id="qrImage" src="" alt="QR Code">
+            </div>
+            <div id="phoneCodeContainer" class="phone-code-container" style="display: none;">
+                <p>Enter verification code sent to your phone:</p>
+                <code id="phoneCode">----</code>
+                <div class="form-group" style="margin-top: 15px;">
+                    <input type="text" id="phoneCodeInput" placeholder="Enter verification code" maxlength="6">
+                </div>
+                <button class="btn-primary" onclick="verifyPhoneCode()">Verify Phone Code</button>
+            </div>
+            <div class="buttons">
+                <button class="btn-primary" onclick="generateToken()">Generate Token</button>
+                <button class="btn-success" onclick="refreshStatus()">Refresh Status</button>
+            </div>
+        </div>
+
+        <!-- Token Input -->
+        <div class="status-card">
+            <h2>Authentication</h2>
+            <div class="token-input">
+                <input type="text" id="sessionInput" placeholder="Session name (e.g., main-session)" value="main-session">
+                <input type="password" id="tokenInput" placeholder="Enter your token">
+            </div>
+            <div id="tokenMessage" style="margin-bottom: 15px;"></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('send')">Send Message</button>
+            <button class="tab" onclick="switchTab('receive')">Receive Messages</button>
+            <button class="tab" onclick="switchTab('history')">Message History</button>
+        </div>
+
+        <!-- Send Message Tab -->
+        <div id="sendTab" class="tab-content active">
+            <div class="message-form">
+                <h2>Send Message</h2>
+                <div class="form-group">
+                    <label>Phone Number (with country code):</label>
+                    <input type="text" id="phoneInput" placeholder="e.g., 5511999999999">
+                </div>
+                <div class="form-group">
+                    <label>Message:</label>
+                    <textarea id="messageInput" placeholder="Enter your message..."></textarea>
+                </div>
+                <button class="btn-success" onclick="sendMessage()">Send Message</button>
+                <div id="sendMessageResult"></div>
+            </div>
+        </div>
+
+        <!-- Receive Messages Tab -->
+        <div id="receiveTab" class="tab-content">
+            <div class="messages-panel">
+                <h2>Incoming Messages</h2>
+                <div id="incomingMessages" class="messages-list">
+                    <p style="color: #999; text-align: center; padding: 20px;">No messages yet...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message History Tab -->
+        <div id="historyTab" class="tab-content">
+            <div class="message-form">
+                <h2>Message History</h2>
+                <div class="form-group">
+                    <label>Phone Number (with country code):</label>
+                    <input type="text" id="historyPhoneInput" placeholder="e.g., 5511999999999">
+                </div>
+                <div class="form-group">
+                    <label>Number of messages:</label>
+                    <input type="number" id="historyLimitInput" placeholder="50" value="50">
+                </div>
+                <button class="btn-success" onclick="getHistory()">Load Messages</button>
+                <div id="historyResult"></div>
+            </div>
+            <div class="messages-panel">
+                <h2>Message History</h2>
+                <div id="messageHistory" class="messages-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        let socket: any = null;
+        let sessionName = 'main-session';
+        let token: string = '';
+        let incomingMessages: any[] = [];
+
+        // Initialize Socket connection
+        function initSocket() {
+            socket = io();
+
+            socket.on('connect', () => {
+                console.log('Connected to server');
+                document.getElementById('connectionStatus').className = 'connection-status connected';
+                document.getElementById('connectionStatus').textContent = 'Connected to server';
+                checkAuth();
+            });
+
+            socket.on('disconnect', () => {
+                console.log('Disconnected from server');
+                document.getElementById('connectionStatus').className = 'connection-status disconnected';
+                document.getElementById('connectionStatus').textContent = 'Disconnected from server';
+            });
+
+            socket.on('session-status', (status) => {
+                updateStatusUI(status);
+            });
+
+            socket.on('qrCode', (data) => {
+                document.getElementById('qrCodeContainer').style.display = 'block';
+                document.getElementById('qrImage').src = data.data;
+                document.getElementById('qrCodeItem').className = 'status-item has-code';
+                document.getElementById('phoneCodeItem').className = 'status-item disconnected';
+                document.getElementById('verifiedItem').className = 'status-item disconnected';
+            });
+
+            socket.on('phoneCode', (data) => {
+                document.getElementById('phoneCodeContainer').style.display = 'block';
+                document.getElementById('phoneCode').textContent = data.code;
+                document.getElementById('phoneCodeItem').className = 'status-item has-code';
+                document.getElementById('qrCodeItem').className = 'status-item disconnected';
+                document.getElementById('verifiedItem').className = 'status-item disconnected';
+            });
+
+            socket.on('session-logged', () => {
+                document.getElementById('qrCodeItem').className = 'status-item disconnected';
+                document.getElementById('phoneCodeItem').className = 'status-item disconnected';
+                document.getElementById('verifiedItem').className = 'status-item connected';
+                document.getElementById('qrCodeContainer').style.display = 'none';
+                document.getElementById('phoneCodeContainer').style.display = 'none';
+                showTokenMessage('Session logged in successfully!', 'success');
+            });
+
+            socket.on('received-message', (data) => {
+                incomingMessages.unshift(data);
+                updateIncomingMessagesUI();
+            });
+
+            socket.on('mensagem-enviada', (data) => {
+                const resultDiv = document.getElementById('sendMessageResult');
+                if (resultDiv) {
+                    resultDiv.innerHTML = `<div class="success-message">Message sent to ${data.phone}!</div>`;
+                }
+            });
+
+            socket.on('error', (data) => {
+                showTokenMessage(data.message, 'error');
+            });
+        }
+
+        // Update status UI
+        function updateStatusUI(status) {
+            document.getElementById('connectionStatus').className =
+                status.isConnected ? 'connection-status connected' : 'connection-status disconnected';
+            document.getElementById('connectionStatus').textContent =
+                status.isConnected ? 'Connected to WhatsApp' : 'Not connected to WhatsApp';
+
+            document.getElementById('connectionItem').className =
+                status.isConnected ? 'status-item connected' : 'status-item disconnected';
+
+            document.getElementById('qrCodeItem').className =
+                status.hasQRCode ? 'status-item has-code' : 'status-item disconnected';
+
+            document.getElementById('phoneCodeItem').className =
+                status.hasPhoneCode ? 'status-item has-code' : 'status-item disconnected';
+
+            document.getElementById('verifiedItem').className =
+                status.isPhoneVerified ? 'status-item connected' : 'status-item disconnected';
+
+            if (status.qrCode) {
+                document.getElementById('qrCodeContainer').style.display = 'block';
+                document.getElementById('qrImage').src = status.qrCode;
+            }
+
+            if (status.phoneCode) {
+                document.getElementById('phoneCodeContainer').style.display = 'block';
+                document.getElementById('phoneCode').textContent = status.phoneCode;
+            }
+        }
+
+        // Generate token
+        async function generateToken() {
+            sessionName = document.getElementById('sessionInput').value || 'main-session';
+            tokenInput.value = '';
+
+            try {
+                const response = await fetch(`/api/session/generate-token?session=${sessionName}`);
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    token = data.data.token;
+                    document.getElementById('tokenInput').value = token;
+                    showTokenMessage('Token generated successfully!', 'success');
+                    checkAuth();
+                } else {
+                    showTokenMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showTokenMessage('Failed to generate token', 'error');
+            }
+        }
+
+        // Check authentication
+        function checkAuth() {
+            if (socket && token) {
+                socket.emit('auth', { session: sessionName, token });
+            }
+        }
+
+        // Send message
+        async function sendMessage() {
+            const phone = document.getElementById('phoneInput').value;
+            const message = document.getElementById('messageInput').value;
+
+            if (!phone || !message) {
+                showTokenMessage('Please enter phone number and message', 'error');
+                return;
+            }
+
+            if (!token) {
+                showTokenMessage('Please generate token first', 'error');
+                return;
+            }
+
+            socket.emit('send-message', {
+                session: sessionName,
+                token,
+                phone,
+                message,
+            });
+        }
+
+        // Get message history
+        async function getHistory() {
+            const phone = document.getElementById('historyPhoneInput').value;
+            const limit = document.getElementById('historyLimitInput').value || 50;
+
+            if (!phone) {
+                showTokenMessage('Please enter phone number', 'error');
+                return;
+            }
+
+            if (!token) {
+                showTokenMessage('Please generate token first', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/messages/${phone}?session=${sessionName}&token=${token}&limit=${limit}`);
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    displayHistory(data.data.messages);
+                } else {
+                    showTokenMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showTokenMessage('Failed to get messages', 'error');
+            }
+        }
+
+        // Display message history
+        function displayHistory(messages: any[]) {
+            const container = document.getElementById('messageHistory');
+            if (messages.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">No messages found...</p>';
+                return;
+            }
+
+            container.innerHTML = messages.map(msg => `
+                <div class="message-item">
+                    <div class="message-sender">${msg.fromMe ? 'You' : msg.from || 'Unknown'}</div>
+                    <div class="message-text">${msg.body}</div>
+                    <div class="message-time">${new Date(msg.timestamp).toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+
+        // Update incoming messages UI
+        function updateIncomingMessagesUI() {
+            const container = document.getElementById('incomingMessages');
+            if (incomingMessages.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">No messages yet...</p>';
+                return;
+            }
+
+            container.innerHTML = incomingMessages.slice(0, 20).map(msg => `
+                <div class="message-item">
+                    <div class="message-sender">${msg.fromMe ? 'You' : (msg.from || 'Unknown')}</div>
+                    <div class="message-text">${msg.body}</div>
+                    <div class="message-time">${new Date(msg.timestamp).toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+
+        // Verify phone code
+        function verifyPhoneCode() {
+            const code = document.getElementById('phoneCodeInput').value;
+            const session = document.getElementById('sessionInput').value;
+
+            if (!code) {
+                showTokenMessage('Please enter verification code', 'error');
+                return;
+            }
+
+            socket.emit('verify-phone-code', { session, code });
+        }
+
+        // Switch tabs
+        function switchTab(tabName: string) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Show token message
+        function showTokenMessage(message: string, type: string) {
+            const container = document.getElementById('tokenMessage');
+            container.innerHTML = `<div class="${type}-message">${message}</div>`;
+        }
+
+        // Refresh status
+        async function refreshStatus() {
+            const response = await fetch(`/api/session/status`);
+            const data = await response.json();
+            if (data.status === 'success') {
+                updateStatusUI(data.data);
+            }
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            initSocket();
+            // Auto-generate token on load
+            setTimeout(() => {
+                generateToken();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
